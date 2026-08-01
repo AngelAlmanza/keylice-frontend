@@ -101,7 +101,7 @@
       <p class="px-3 text-xs font-semibold tracking-wider text-muted uppercase">Administración</p>
       <nav class="mt-3 space-y-1" aria-label="Navegación principal">
         <button type="button" class="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-3 py-2.5 text-left text-sm font-semibold text-brand" onclick={() => onNavigate('/products')}><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/></svg>Productos</button>
-        <button type="button" class="flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-slate-400" disabled><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>Licencias <span class="ml-auto text-xs">Próximamente</span></button>
+        <button type="button" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-muted transition hover:bg-slate-50 hover:text-ink" onclick={() => onNavigate('/licenses')}><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>Licencias</button>
       </nav>
     </aside>
 

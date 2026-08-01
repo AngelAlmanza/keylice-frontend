@@ -7,7 +7,10 @@ function isKnownProtectedRoute(pathname: string): boolean {
     pathname === "/" ||
     pathname === "/products" ||
     pathname === "/products/new" ||
-    /^\/products\/[^/]+$/.test(pathname)
+    /^\/products\/[^/]+$/.test(pathname) ||
+    pathname === "/licenses" ||
+    pathname === "/licenses/new" ||
+    /^\/licenses\/[^/]+$/.test(pathname)
   );
 }
 

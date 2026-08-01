@@ -3,6 +3,7 @@
   import HomePage from "./features/home/HomePage.svelte";
   import LoginPage from "./features/auth/LoginPage.svelte";
   import ProductsPage from "./features/products/ProductsPage.svelte";
+  import LicensesPage from "./features/licenses/LicensesPage.svelte";
   import { getInitialRoute, navigate, type AppRoute } from "./app/routes";
   import {
     clearTemporarySession,
@@ -39,6 +40,12 @@
   <LoginPage onLogin={handleLogin} />
 {:else if currentRoute.startsWith("/products")}
   <ProductsPage
+    route={currentRoute}
+    onNavigate={goTo}
+    onLogout={handleLogout}
+  />
+{:else if currentRoute.startsWith("/licenses")}
+  <LicensesPage
     route={currentRoute}
     onNavigate={goTo}
     onLogout={handleLogout}
