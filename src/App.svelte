@@ -4,6 +4,7 @@
   import LoginPage from "./features/auth/LoginPage.svelte";
   import ProductsPage from "./features/products/ProductsPage.svelte";
   import LicensesPage from "./features/licenses/LicensesPage.svelte";
+  import ActivationsPage from "./features/activations/ActivationsPage.svelte";
   import { getInitialRoute, navigate, type AppRoute } from "./app/routes";
   import {
     clearTemporarySession,
@@ -46,6 +47,12 @@
   />
 {:else if currentRoute.startsWith("/licenses")}
   <LicensesPage
+    route={currentRoute}
+    onNavigate={goTo}
+    onLogout={handleLogout}
+  />
+{:else if currentRoute.startsWith("/activations")}
+  <ActivationsPage
     route={currentRoute}
     onNavigate={goTo}
     onLogout={handleLogout}

@@ -10,7 +10,8 @@ function isKnownProtectedRoute(pathname: string): boolean {
     /^\/products\/[^/]+$/.test(pathname) ||
     pathname === "/licenses" ||
     pathname === "/licenses/new" ||
-    /^\/licenses\/[^/]+$/.test(pathname)
+    /^\/licenses\/[^/]+$/.test(pathname) ||
+    /^\/activations\/[^/]+$/.test(pathname)
   );
 }
 
