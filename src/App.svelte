@@ -1,38 +1,48 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import HomePage from './features/home/HomePage.svelte'
-  import LoginPage from './features/auth/LoginPage.svelte'
-  import { getInitialRoute, navigate, type AppRoute } from './app/routes'
-  import { clearTemporarySession, createTemporarySession } from './lib/auth/session'
+  import { onMount } from "svelte";
+  import HomePage from "./features/home/HomePage.svelte";
+  import LoginPage from "./features/auth/LoginPage.svelte";
+  import ProductsPage from "./features/products/ProductsPage.svelte";
+  import { getInitialRoute, navigate, type AppRoute } from "./app/routes";
+  import {
+    clearTemporarySession,
+    createTemporarySession,
+  } from "./lib/auth/session";
 
-  let currentRoute: AppRoute = getInitialRoute()
+  let currentRoute: AppRoute = getInitialRoute();
 
   function goTo(route: AppRoute, replace = false) {
-    currentRoute = navigate(route, replace)
+    currentRoute = navigate(route, replace);
   }
 
   function handleLogin() {
-    createTemporarySession()
-    goTo('/', true)
+    createTemporarySession();
+    goTo("/", true);
   }
 
   function handleLogout() {
-    clearTemporarySession()
-    goTo('/login', true)
+    clearTemporarySession();
+    goTo("/login", true);
   }
 
   onMount(() => {
     const handlePopState = () => {
-      currentRoute = getInitialRoute()
-    }
+      currentRoute = getInitialRoute();
+    };
 
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  })
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  });
 </script>
 
-{#if currentRoute === '/login'}
+{#if currentRoute === "/login"}
   <LoginPage onLogin={handleLogin} />
+{:else if currentRoute.startsWith("/products")}
+  <ProductsPage
+    route={currentRoute}
+    onNavigate={goTo}
+    onLogout={handleLogout}
+  />
 {:else}
-  <HomePage onLogout={handleLogout} />
+  <HomePage onProducts={() => goTo("/products")} onLogout={handleLogout} />
 {/if}

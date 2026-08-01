@@ -12,11 +12,11 @@
 </svelte:head>
 
 <main class="min-h-svh bg-canvas p-4 sm:p-6 lg:p-8">
-  <div class="mx-auto grid min-h-[calc(100svh-2rem)] max-w-[1440px] overflow-hidden rounded-2xl bg-surface shadow-[0_24px_70px_rgba(26,45,77,0.10)] sm:min-h-[calc(100svh-3rem)] lg:grid-cols-[1.06fr_0.94fr]">
+  <div class="mx-auto grid min-h-[calc(100svh-2rem)] max-w-360 overflow-hidden rounded-2xl bg-surface shadow-[0_24px_70px_rgba(26,45,77,0.10)] sm:min-h-[calc(100svh-3rem)] lg:grid-cols-[1.06fr_0.94fr]">
     <section class="relative hidden overflow-hidden bg-[#122349] px-12 py-14 text-white lg:flex lg:flex-col">
       <div class="absolute inset-0 opacity-30" aria-hidden="true">
         <div class="absolute -left-28 top-24 size-96 rounded-full bg-[#2877ff] blur-3xl"></div>
-        <div class="absolute -bottom-36 right-2 size-[30rem] rounded-full border-[72px] border-[#2958b0]"></div>
+        <div class="absolute -bottom-36 right-2 size-120 rounded-full border-72 border-[#2958b0]"></div>
       </div>
 
       <div class="relative flex items-center gap-3 text-lg font-semibold tracking-tight">
@@ -34,7 +34,7 @@
     </section>
 
     <section class="flex min-h-[calc(100svh-2rem)] items-center justify-center px-5 py-12 sm:min-h-[calc(100svh-3rem)] sm:px-10 lg:min-h-0 lg:px-16 xl:px-24">
-      <div class="w-full max-w-[390px]">
+      <div class="w-full max-w-97.5">
         <div class="mb-12 lg:hidden">
           <div class="flex items-center gap-3 text-lg font-semibold tracking-tight text-ink">
             <span class="grid size-9 place-items-center rounded-xl bg-brand text-xl font-bold text-white">K</span>

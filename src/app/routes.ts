@@ -1,27 +1,40 @@
-import { hasTemporarySession } from '../lib/auth/session'
+import { hasTemporarySession } from "../lib/auth/session";
 
-export type AppRoute = '/' | '/login'
+export type AppRoute = string;
+
+function isKnownProtectedRoute(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/products" ||
+    pathname === "/products/new" ||
+    /^\/products\/[^/]+$/.test(pathname)
+  );
+}
 
 function resolveRoute(pathname: string): AppRoute {
-  if (pathname === '/') {
-    return hasTemporarySession() ? '/' : '/login'
+  if (!hasTemporarySession()) {
+    return "/login";
   }
 
-  return hasTemporarySession() ? '/' : '/login'
+  return isKnownProtectedRoute(pathname) ? pathname : "/products";
 }
 
 export function getInitialRoute(): AppRoute {
-  const route = resolveRoute(window.location.pathname)
+  const route = resolveRoute(window.location.pathname);
 
   if (window.location.pathname !== route) {
-    window.history.replaceState(null, '', route)
+    window.history.replaceState(null, "", route);
   }
 
-  return route
+  return route;
 }
 
 export function navigate(route: AppRoute, replace = false): AppRoute {
-  const guardedRoute = resolveRoute(route)
-  window.history[replace ? 'replaceState' : 'pushState'](null, '', guardedRoute)
-  return guardedRoute
+  const guardedRoute = resolveRoute(route);
+  window.history[replace ? "replaceState" : "pushState"](
+    null,
+    "",
+    guardedRoute,
+  );
+  return guardedRoute;
 }
