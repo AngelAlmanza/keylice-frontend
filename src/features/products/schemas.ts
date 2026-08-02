@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ProductInput } from "../../lib/types/products";
 
 export const productSchema = z.object({
   name: z
@@ -20,4 +21,5 @@ export const productSchema = z.object({
     .max(255, "La descripción no puede superar 255 caracteres."),
 });
 
-export type ProductInput = z.infer<typeof productSchema>;
+export type ProductFormInput = z.infer<typeof productSchema>;
+export type { ProductInput };
