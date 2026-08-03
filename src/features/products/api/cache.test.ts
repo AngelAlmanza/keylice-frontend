@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Product, ProductWithLicenses } from "@lib/types/products";
 import {
   invalidateProductsList,
+  invalidateProductWithLicenses,
   removeProductDetailCache,
   updateProductDetailCache,
 } from "./cache";
@@ -57,5 +58,20 @@ describe("cache de productos", () => {
     expect(
       client.getQueryData(productQueryKeys.withLicenses(original.id)),
     ).toBeUndefined();
+  });
+
+  it("invalida el detalle asociado cuando cambia una licencia del producto", async () => {
+    const client = createClient();
+    client.setQueryData(productQueryKeys.withLicenses(original.id), {
+      product: original,
+      licenses: [],
+    });
+
+    await invalidateProductWithLicenses(client, original.id);
+
+    expect(
+      client.getQueryState(productQueryKeys.withLicenses(original.id))
+        ?.isInvalidated,
+    ).toBe(true);
   });
 });

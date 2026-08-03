@@ -26,3 +26,12 @@ export async function invalidateProductsList(
 ): Promise<void> {
   await queryClient.invalidateQueries({ queryKey: productQueryKeys.list() });
 }
+
+export async function invalidateProductWithLicenses(
+  queryClient: QueryClient,
+  productID: string,
+): Promise<void> {
+  await queryClient.invalidateQueries({
+    queryKey: productQueryKeys.withLicenses(productID),
+  });
+}
