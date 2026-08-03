@@ -1,10 +1,10 @@
-import { readConfig } from "../config/env";
+import { readConfig } from "@lib/config/env";
 import type {
   Product,
   ProductInput,
   ProductWithLicenses,
-} from "../types/products";
-import { ApiClient } from "./client";
+} from "@lib/types/products";
+import { ApiClient } from "@lib/api/client";
 
 export interface ProductsApi {
   list(signal?: AbortSignal): Promise<Product[]>;
@@ -54,8 +54,6 @@ function getDefaultApi(): ProductsApi {
   return defaultApi;
 }
 
-// La configuración se lee al hacer la primera solicitud para permitir mostrar
-// la pantalla de acceso aun cuando el ambiente todavía no fue configurado.
 export const productsApi: ProductsApi = {
   list: (signal) => getDefaultApi().list(signal),
   getWithLicenses: (id, signal) => getDefaultApi().getWithLicenses(id, signal),

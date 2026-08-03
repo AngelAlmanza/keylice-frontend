@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { productSchema } from "./schemas";
-  import type { ProductInput } from "../../lib/types/products";
+  import { productSchema } from "@features/products/schemas/product.schema";
+  import type { ProductInput } from "@lib/types/products";
 
   interface ProductFormValues extends ProductInput {
     id?: string;

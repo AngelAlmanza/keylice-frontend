@@ -3,15 +3,19 @@
   import { QueryClientProvider } from "@tanstack/svelte-query";
   import HomePage from "./features/home/HomePage.svelte";
   import LoginPage from "./features/auth/LoginPage.svelte";
-  import ProductsPage from "./features/products/ProductsPage.svelte";
+  import AdminLayout from "@app/layouts/AdminLayout.svelte";
+  import ProductsListPage from "@features/products/pages/ProductsListPage.svelte";
+  import ProductCreatePage from "@features/products/pages/ProductCreatePage.svelte";
+  import ProductDetailPage from "@features/products/pages/ProductDetailPage.svelte";
   import LicensesPage from "./features/licenses/LicensesPage.svelte";
   import ActivationsPage from "./features/activations/ActivationsPage.svelte";
-  import { getInitialRoute, navigate, type AppRoute } from "./app/routes";
+  import { getInitialRoute, navigate, type AppRoute } from "@app/routes";
   import {
     clearTemporarySession,
     createTemporarySession,
-  } from "./lib/auth/session";
-  import { queryClient } from "./lib/query/client";
+  } from "@lib/auth/session";
+  import { queryClient } from "@lib/query/client";
+  import ToastViewport from "@lib/components/ui/ToastViewport.svelte";
 
   let currentRoute: AppRoute = getInitialRoute();
 
@@ -42,12 +46,31 @@
 <QueryClientProvider client={queryClient}>
   {#if currentRoute === "/login"}
     <LoginPage onLogin={handleLogin} />
-  {:else if currentRoute.startsWith("/products")}
-    <ProductsPage
-      route={currentRoute}
+  {:else if currentRoute === "/products"}
+    <AdminLayout
+      activeSection="products"
       onNavigate={goTo}
       onLogout={handleLogout}
-    />
+    >
+      <ProductsListPage onNavigate={goTo} />
+    </AdminLayout>
+  {:else if currentRoute === "/products/new"}
+    <AdminLayout
+      activeSection="products"
+      onNavigate={goTo}
+      onLogout={handleLogout}
+    >
+      <ProductCreatePage onNavigate={goTo} />
+    </AdminLayout>
+  {:else if /^\/products\/[^/]+$/.test(currentRoute)}
+    {@const productId = currentRoute.split("/")[2]}
+    <AdminLayout
+      activeSection="products"
+      onNavigate={goTo}
+      onLogout={handleLogout}
+    >
+      <ProductDetailPage {productId} onNavigate={goTo} />
+    </AdminLayout>
   {:else if currentRoute.startsWith("/licenses")}
     <LicensesPage
       route={currentRoute}
@@ -63,4 +86,5 @@
   {:else}
     <HomePage onProducts={() => goTo("/products")} onLogout={handleLogout} />
   {/if}
+  <ToastViewport />
 </QueryClientProvider>

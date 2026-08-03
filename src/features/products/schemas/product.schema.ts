@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ProductInput } from "../../lib/types/products";
+import type { ProductInput } from "@lib/types/products";
 
 export const productSchema = z.object({
   name: z
