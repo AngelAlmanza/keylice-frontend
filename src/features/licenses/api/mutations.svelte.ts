@@ -42,12 +42,6 @@ export function useLicenseMutations() {
     },
   }));
 
-  const deleteAllActivations = createMutation<void, Error, string>(() => ({
-    mutationFn: async (id) => {
-      await licensesApi.deleteAllActivations(id);
-    },
-  }));
-
   return {
     create: async (input: CreateLicenseInput) => {
       const result = await create.mutateAsync(input);
@@ -76,10 +70,6 @@ export function useLicenseMutations() {
       await deactivateAll.mutateAsync(id);
       await invalidateLicense(queryClient, id);
     },
-    deleteAllActivations: async (id: string) => {
-      await deleteAllActivations.mutateAsync(id);
-      await invalidateLicense(queryClient, id);
-    },
     get isCreating() {
       return create.isPending;
     },
@@ -91,9 +81,7 @@ export function useLicenseMutations() {
     },
     get isChangingActivations() {
       return (
-        deactivate.isPending ||
-        deactivateAll.isPending ||
-        deleteAllActivations.isPending
+        deactivate.isPending || deactivateAll.isPending
       );
     },
   };

@@ -22,12 +22,12 @@ describe("LicensesApi", () => {
       new ApiClient({ baseUrl: "https://api.example.dev", adapter }),
     );
     await api.listActivations("license/a");
+    await api.deactivate("activation/a");
     await api.deactivateAll("license/a");
-    await api.deleteAllActivations("license/a");
     expect(adapter.mock.calls.map(([config]) => config)).toMatchObject([
       { url: "/activations", params: { licenseID: "license/a" } },
+      { url: "/activations/activation%2Fa", method: "delete" },
       { url: "/licenses/license%2Fa/activations/deactivate", method: "patch" },
-      { url: "/licenses/license%2Fa/activations", method: "delete" },
     ]);
   });
 

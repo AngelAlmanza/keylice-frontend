@@ -15,7 +15,6 @@
   import { queryClient } from "@lib/query/client";
   import { QueryClientProvider } from "@tanstack/svelte-query";
   import { onMount } from "svelte";
-  import ActivationsPage from "./features/activations/ActivationsPage.svelte";
   import LoginPage from "./features/auth/LoginPage.svelte";
   import HomePage from "./features/home/HomePage.svelte";
 
@@ -98,12 +97,6 @@
     >
       <LicenseDetailPage {licenseId} onNavigate={goTo} />
     </AdminLayout>
-  {:else if currentRoute.startsWith("/activations")}
-    <ActivationsPage
-      route={currentRoute}
-      onNavigate={goTo}
-      onLogout={handleLogout}
-    />
   {:else}
     <HomePage onProducts={() => goTo("/products")} onLogout={handleLogout} />
   {/if}

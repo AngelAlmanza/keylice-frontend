@@ -9,6 +9,7 @@
   import { useLicenseMutations } from "@features/licenses/api/mutations.svelte";
   import { licenseErrorMessage } from "@features/licenses/messages";
   import { toast } from "@lib/ui/toast.svelte";
+  import type { Activation } from "@lib/types/licenses";
   import { formatShortDate } from "@lib/utils/date";
   import type { LicenseFormInput } from "@features/licenses/schemas/schemas";
 
@@ -42,9 +43,11 @@
   );
   let submitError = $state<string | null>(null);
   let actionError = $state<string | null>(null);
-  let confirming = $state<"delete" | "delete-all" | "deactivate-all" | null>(
-    null,
-  );
+  type Confirmation =
+    | { kind: "delete" | "deactivate-all" }
+    | { kind: "deactivate-one"; activation: Activation };
+
+  let confirming = $state<Confirmation | null>(null);
 
   function formValue() {
     if (!license) return undefined;
@@ -72,15 +75,9 @@
     }
   }
 
-  async function deactivate(activationID: string) {
-    if (!license) return;
+  function requestConfirmation(next: Confirmation) {
     actionError = null;
-    try {
-      await mutations.deactivate(license.id, activationID);
-      toast.show("Activación desactivada correctamente.");
-    } catch (error) {
-      actionError = licenseErrorMessage(error, "desactivar la activación");
-    }
+    confirming = next;
   }
 
   async function confirmAction() {
@@ -88,19 +85,20 @@
     actionError = null;
     const action = confirming;
     try {
-      if (action === "delete") {
+      if (action.kind === "delete") {
         await mutations.remove(license.id, license.productID);
         toast.show("Licencia eliminada correctamente.");
         onNavigate("/licenses");
         return;
       }
-      if (action === "delete-all") {
-        await mutations.deleteAllActivations(license.id);
-        toast.show("Activaciones eliminadas correctamente.");
-      } else {
-        await mutations.deactivateAll(license.id);
-        toast.show("Activaciones desactivadas correctamente.");
+      if (action.kind === "deactivate-one") {
+        await mutations.deactivate(license.id, action.activation.id);
+        toast.show("Activación desactivada correctamente.");
+        confirming = null;
+        return;
       }
+      await mutations.deactivateAll(license.id);
+      toast.show("Activaciones desactivadas correctamente.");
       confirming = null;
     } catch (error) {
       actionError = licenseErrorMessage(error, "completar la acción");
@@ -239,7 +237,7 @@
               <button
                 type="button"
                 class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100"
-                onclick={() => (confirming = "deactivate-all")}
+                onclick={() => requestConfirmation({ kind: "deactivate-all" })}
               >
                 Desactivar todas
               </button>
@@ -279,7 +277,11 @@
                       <button
                         type="button"
                         class="rounded-lg border border-line px-3 py-2 text-sm font-semibold hover:bg-slate-50"
-                        onclick={() => deactivate(activation.id)}
+                        onclick={() =>
+                          requestConfirmation({
+                            kind: "deactivate-one",
+                            activation,
+                          })}
                       >
                         Desactivar
                       </button>
@@ -288,13 +290,6 @@
                 </div>
               {/each}
             </div>
-            <button
-              type="button"
-              class="mt-5 text-sm font-semibold text-rose-700 hover:text-rose-800"
-              onclick={() => (confirming = "delete-all")}
-            >
-              Eliminar todas las activaciones
-            </button>
           {:else}
             <div
               class="mt-5 rounded-xl border border-dashed border-line bg-slate-50 p-5 text-sm text-muted"
@@ -357,7 +352,7 @@
             <button
               type="button"
               class="mt-4 w-full rounded-xl border border-rose-300 bg-white px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
-              onclick={() => (confirming = "delete")}
+              onclick={() => requestConfirmation({ kind: "delete" })}
             >
               Eliminar licencia
             </button>
@@ -393,11 +388,11 @@
     >
       <h2 class="text-xl font-semibold">Confirmar acción</h2>
       <p class="mt-2 text-sm leading-6 text-muted">
-        {confirming === "delete"
+        {confirming.kind === "delete"
           ? "Esta acción eliminará la licencia permanentemente."
-          : confirming === "delete-all"
-            ? "Esta acción eliminará todas las activaciones permanentemente."
-            : "Esta acción desactivará todas las activaciones activas."}
+          : confirming.kind === "deactivate-one"
+              ? `${confirming.activation.deviceName} dejará de utilizar esta licencia y se liberará un cupo.`
+              : "Esta acción desactivará todas las activaciones activas."}
       </p>
       {#if actionError}
         <p class="mt-3 text-sm text-rose-700" role="alert">
@@ -421,7 +416,9 @@
         >
           {mutations.isChangingActivations || mutations.isDeleting
             ? "Procesando…"
-            : "Confirmar"}
+            : confirming.kind === "deactivate-one"
+              ? "Desactivar dispositivo"
+              : "Confirmar"}
         </button>
       </div>
     </div>

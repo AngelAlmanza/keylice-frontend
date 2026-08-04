@@ -20,7 +20,6 @@ export interface LicensesApi {
   ): Promise<Activation[]>;
   deactivate(activationID: string): Promise<void>;
   deactivateAll(licenseID: string): Promise<BulkActivationsResult>;
-  deleteAllActivations(licenseID: string): Promise<BulkActivationsResult>;
 }
 
 const pathID = (id: string) => encodeURIComponent(id);
@@ -53,11 +52,6 @@ export function createLicensesApi(client: ApiClient): LicensesApi {
         `/licenses/${pathID(licenseID)}/activations/deactivate`,
         { method: "PATCH" },
       ),
-    deleteAllActivations: (licenseID) =>
-      client.request<BulkActivationsResult>(
-        `/licenses/${pathID(licenseID)}/activations`,
-        { method: "DELETE" },
-      ),
   };
 }
 
@@ -86,6 +80,4 @@ export const licensesApi: LicensesApi = {
     getDefaultApi().listActivations(licenseID, signal),
   deactivate: (activationID) => getDefaultApi().deactivate(activationID),
   deactivateAll: (licenseID) => getDefaultApi().deactivateAll(licenseID),
-  deleteAllActivations: (licenseID) =>
-    getDefaultApi().deleteAllActivations(licenseID),
 };

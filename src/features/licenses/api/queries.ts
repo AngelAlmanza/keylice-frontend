@@ -5,6 +5,15 @@ import {
 import type { Activation, License } from "@lib/types/licenses";
 import { licensesApi, type LicensesApi } from "./licenses.api";
 
+export function sortActivationsByLastValidation(
+  activations: Activation[],
+): Activation[] {
+  return [...activations].sort(
+    (left, right) =>
+      Date.parse(right.lastValidationAt) - Date.parse(left.lastValidationAt),
+  );
+}
+
 export const licenseQueryKeys = {
   all: ["licenses"] as const,
   list: () => ["licenses", "list"] as const,
@@ -57,5 +66,6 @@ export function licenseActivationsQueryOptions(
   return queryOptions({
     queryKey: licenseQueryKeys.activations(id),
     queryFn: ({ signal }) => api.listActivations(id, signal),
+	select: sortActivationsByLastValidation,
   });
 }
