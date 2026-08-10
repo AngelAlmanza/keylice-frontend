@@ -1,9 +1,10 @@
 <script lang="ts">
   interface Props {
-    onLogin: () => void
+    onLogin: () => void | Promise<void>
+    errorMessage?: string
   }
 
-  let { onLogin }: Props = $props()
+  let { onLogin, errorMessage }: Props = $props()
 </script>
 
 <svelte:head>
@@ -61,6 +62,12 @@
         </button>
 
         <p class="mt-6 text-center text-sm leading-6 text-muted">Serás redirigido al acceso seguro de Keylice.</p>
+
+        {#if errorMessage}
+          <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-center text-sm text-red-700" role="alert">
+            {errorMessage}
+          </p>
+        {/if}
 
         <div class="mt-10 border-t border-line pt-6 text-center text-xs leading-5 text-muted">
           Este panel es de uso exclusivo para administradores autorizados.

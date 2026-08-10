@@ -1,6 +1,7 @@
-import { hasTemporarySession } from "../lib/auth/session";
+import { hasAuthenticatedSession } from "../lib/auth/session";
 
 export type AppRoute = string;
+export const AUTH_CALLBACK_ROUTE = "/auth/callback";
 
 function isKnownProtectedRoute(pathname: string): boolean {
   return (
@@ -15,7 +16,9 @@ function isKnownProtectedRoute(pathname: string): boolean {
 }
 
 function resolveRoute(pathname: string): AppRoute {
-  if (!hasTemporarySession()) {
+  if (pathname === AUTH_CALLBACK_ROUTE) return AUTH_CALLBACK_ROUTE;
+
+  if (!hasAuthenticatedSession()) {
     return "/login";
   }
 

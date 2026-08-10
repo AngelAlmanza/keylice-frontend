@@ -26,6 +26,8 @@ export interface ApiClientOptions {
   timeoutMs?: number;
   adapter?: AxiosAdapter;
   instance?: AxiosInstance;
+  getAccessToken?: () => Promise<string | undefined>;
+  onUnauthorized?: () => void;
 }
 
 export interface RequestOptions {
@@ -40,13 +42,19 @@ const NETWORK_ERROR =
 
 export class ApiClient {
   private readonly http: AxiosInstance;
+  private readonly getAccessToken?: () => Promise<string | undefined>;
+  private readonly onUnauthorized?: () => void;
 
   constructor({
     baseUrl,
     timeoutMs = 12_000,
     adapter,
     instance,
+    getAccessToken,
+    onUnauthorized,
   }: ApiClientOptions) {
+    this.getAccessToken = getAccessToken;
+    this.onUnauthorized = onUnauthorized;
     this.http =
       instance ??
       axios.create({
@@ -66,6 +74,7 @@ export class ApiClient {
 
     const payload = response.data as ApiEnvelope<T>;
     if (response.status < 200 || response.status >= 300) {
+      if (response.status === 401) this.onUnauthorized?.();
       throw new ApiError(
         payload?.error ?? "El API no pudo completar la operación.",
         response.status,
@@ -83,6 +92,18 @@ export class ApiClient {
   }
 
   private async execute(path: string, options: RequestOptions, method: string) {
+    const accessToken = await this.getAccessToken?.();
+    if (this.getAccessToken && !accessToken) {
+      throw new ApiError(
+        "Tu sesión venció. Inicia sesión nuevamente.",
+        401,
+        "SESSION_EXPIRED",
+      );
+    }
+    const headers: Record<string, string> = {};
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
     try {
       return await this.http.request({
         url: path,
@@ -90,10 +111,7 @@ export class ApiClient {
         params: options.query,
         data: options.body,
         signal: options.signal,
-        headers:
-          options.body === undefined
-            ? undefined
-            : { "Content-Type": "application/json" },
+        headers: Object.keys(headers).length ? headers : undefined,
       });
     } catch (error) {
       if (this.isAbort(error, options.signal)) throw error;
@@ -106,6 +124,7 @@ export class ApiClient {
           method,
           params: options.query,
           signal: options.signal,
+          headers: Object.keys(headers).length ? headers : undefined,
         });
       } catch (retryError) {
         if (this.isAbort(retryError, options.signal)) throw retryError;

@@ -1,4 +1,6 @@
 import { ApiClient } from "@lib/api/client";
+import { getValidAccessToken } from "@lib/auth/cognito";
+import { clearSession } from "@lib/auth/session";
 import { readConfig } from "@lib/config/env";
 import type {
   Activation,
@@ -64,6 +66,8 @@ function getDefaultApi(): LicensesApi {
       new ApiClient({
         baseUrl: config.apiBaseUrl,
         timeoutMs: config.apiTimeoutMs,
+        getAccessToken: getValidAccessToken,
+        onUnauthorized: clearSession,
       }),
     );
   }

@@ -1,17 +1,42 @@
-const TEMPORARY_SESSION_KEY = 'keylice:temporary-session'
+const SESSION_KEY = "keylice:auth:session";
 
-/**
- * Temporary UI-only session. It will be replaced by Cognito tokens during the
- * authentication implementation; no credentials or user data are stored here.
- */
-export function hasTemporarySession(): boolean {
-  return sessionStorage.getItem(TEMPORARY_SESSION_KEY) === 'active'
+export interface AuthSession {
+  accessToken: string;
+  idToken: string;
+  refreshToken?: string;
+  expiresAt: number;
 }
 
-export function createTemporarySession(): void {
-  sessionStorage.setItem(TEMPORARY_SESSION_KEY, 'active')
+export function getSession(): AuthSession | undefined {
+  const value = sessionStorage.getItem(SESSION_KEY);
+  if (!value) return undefined;
+
+  try {
+    const session = JSON.parse(value) as AuthSession;
+    if (
+      !session.accessToken ||
+      !session.idToken ||
+      !Number.isFinite(session.expiresAt)
+    ) {
+      clearSession();
+      return undefined;
+    }
+    return session;
+  } catch {
+    clearSession();
+    return undefined;
+  }
 }
 
-export function clearTemporarySession(): void {
-  sessionStorage.removeItem(TEMPORARY_SESSION_KEY)
+export function hasAuthenticatedSession(): boolean {
+  return getSession() !== undefined;
+}
+
+export function saveSession(session: AuthSession): void {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+export function clearSession(): void {
+  sessionStorage.removeItem(SESSION_KEY);
+  window.dispatchEvent(new Event("keylice:auth-expired"));
 }

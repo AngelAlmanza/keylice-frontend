@@ -1,4 +1,6 @@
 import { readConfig } from "@lib/config/env";
+import { getValidAccessToken } from "@lib/auth/cognito";
+import { clearSession } from "@lib/auth/session";
 import type {
   Product,
   ProductInput,
@@ -48,6 +50,8 @@ function getDefaultApi(): ProductsApi {
       new ApiClient({
         baseUrl: config.apiBaseUrl,
         timeoutMs: config.apiTimeoutMs,
+        getAccessToken: getValidAccessToken,
+        onUnauthorized: clearSession,
       }),
     );
   }
